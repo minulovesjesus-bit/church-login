@@ -19,16 +19,16 @@
 - [x] TypeScript, ESLint, Ruff, Next.js production build 통과
 - [x] 로컬 Supabase lint 및 advisor 이상 없음
 - [x] 로컬과 원격 Supabase migration 9개 일치
-- [ ] 현재 셸의 Node.js를 `v23.11.0`에서 `v24.x`로 전환
-- [ ] 현재 `uv 0.9.17`을 `0.9.25` 이상으로 업그레이드
-- [ ] Vercel 프로젝트 생성 또는 연결
+- [x] 현재 셸의 Node.js를 `v23.11.0`에서 `v24.x`로 전환
+- [x] 현재 `uv 0.9.17`을 `0.9.25` 이상으로 업그레이드
+- [x] Vercel 프로젝트 생성 또는 연결
 - [ ] Vercel Preview/Production 환경변수 등록
 - [ ] Supabase Auth 운영 URL 등록
 - [ ] Preview 검증 후 Production 배포
 
 ## 1. 로컬 배포 도구 준비
 
-- [ ] Node.js 버전을 확인하고 반드시 24.x 셸에서 진행한다.
+- [x] Node.js 버전을 확인하고 반드시 24.x 셸에서 진행한다.
 
 ```bash
 node --version
@@ -36,7 +36,7 @@ node --version
 
 기대 결과: `v24.x.x`
 
-- [ ] `uv`를 업그레이드하고 버전을 확인한다.
+- [x] `uv`를 업그레이드하고 버전을 확인한다.
 
 ```bash
 uv self update
@@ -45,7 +45,7 @@ uv --version
 
 기대 결과: `uv 0.9.25` 이상
 
-- [ ] 고정된 의존성을 깨끗하게 설치한다.
+- [x] 고정된 의존성을 깨끗하게 설치한다.
 
 ```bash
 npm_config_engine_strict=true npm ci
@@ -54,7 +54,7 @@ uv sync
 
 ## 2. 배포 전 전체 검증
 
-- [ ] 로컬 Supabase와 Docker가 실행 중인지 확인한다.
+- [x] 로컬 Supabase와 Docker가 실행 중인지 확인한다.
 
 ```bash
 npx supabase status
@@ -94,8 +94,8 @@ npm audit --omit=dev
 npm audit --audit-level=critical
 ```
 
-- [ ] `npm run verify:vercel-python` 결과에서 FastAPI 출력, Python handler, `api/index.py`, `backend/main.py` 번들 포함을 확인한다.
-- [ ] 실제 운영 Supabase URL이나 `DATABASE_URL`을 E2E 테스트에 전달하지 않았는지 다시 확인한다.
+- [x] `npm run verify:vercel-python` 결과에서 FastAPI 출력, Python handler, `api/index.py`, `backend/main.py` 번들 포함을 확인한다.
+- [x] 실제 운영 Supabase URL이나 `DATABASE_URL`을 E2E 테스트에 전달하지 않았는지 다시 확인한다.
 
 ## 3. Supabase 운영 상태 확인
 
@@ -124,12 +124,12 @@ npx supabase migration list --linked
 
 ## 4. Vercel 프로젝트 연결
 
-- [ ] Vercel Dashboard에서 GitHub 저장소 `minulovesjesus-bit/church-login`을 Import한다.
-- [ ] Root Directory는 저장소 루트 `.`로 설정한다.
-- [ ] Framework Preset은 Next.js 자동 감지를 사용한다.
-- [ ] 별도의 Output Directory를 지정하지 않는다.
-- [ ] `vercel.json`의 Fluid Compute와 `api/index.py` Python Function 설정이 적용되는지 확인한다.
-- [ ] CLI를 사용할 경우 현재 디렉터리를 프로젝트에 연결한다.
+- [x] Vercel 프로젝트를 GitHub 저장소 `minulovesjesus-bit/church-login`에 연결한다.
+- [x] Root Directory는 저장소 루트 `.`로 설정한다.
+- [x] Framework Preset은 Next.js 자동 감지를 사용한다.
+- [x] 별도의 Output Directory를 지정하지 않는다.
+- [x] `vercel.json`의 Fluid Compute와 `api/index.py` Python Function 설정이 적용되는지 확인한다.
+- [x] CLI를 사용할 경우 현재 디렉터리를 프로젝트에 연결한다.
 
 ```bash
 npx vercel link
@@ -144,29 +144,29 @@ Vercel Dashboard의 Project → Settings → Environment Variables에서 등록�
 
 ### 공개 가능한 브라우저 설정
 
-- [ ] `NEXT_PUBLIC_SUPABASE_URL=https://nlqcxzwfmdgctidvoyvv.supabase.co`
-- [ ] `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: Supabase Dashboard의 활성 publishable key
+- [x] `NEXT_PUBLIC_SUPABASE_URL=https://nlqcxzwfmdgctidvoyvv.supabase.co`
+- [x] `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: Supabase Dashboard의 활성 publishable key
 
 ### FastAPI 및 Supabase 서버 설정
 
-- [ ] `APP_ENV=production`
-- [ ] `SUPABASE_URL=https://nlqcxzwfmdgctidvoyvv.supabase.co`
-- [ ] `SUPABASE_PUBLISHABLE_KEY`: 위 publishable key와 동일한 활성 키
-- [ ] `SUPABASE_JWT_AUDIENCE=authenticated`
-- [ ] `SUPABASE_JWKS_URL=https://nlqcxzwfmdgctidvoyvv.supabase.co/auth/v1/.well-known/jwks.json`
-- [ ] `DATABASE_URL`: Supabase Dashboard → Connect → Transaction pooler의 `:6543` URI
-- [ ] `DATABASE_CONNECT_TIMEOUT_SECONDS=2`
-- [ ] `DATABASE_STATEMENT_TIMEOUT_MS=5000`
-- [ ] `APP_TIMEZONE=Asia/Seoul`
+- [x] `APP_ENV=production`
+- [x] `SUPABASE_URL=https://nlqcxzwfmdgctidvoyvv.supabase.co`
+- [x] `SUPABASE_PUBLISHABLE_KEY`: 위 publishable key와 동일한 활성 키
+- [x] `SUPABASE_JWT_AUDIENCE=authenticated`
+- [x] `SUPABASE_JWKS_URL=https://nlqcxzwfmdgctidvoyvv.supabase.co/auth/v1/.well-known/jwks.json`
+- [x] `DATABASE_URL`: Supabase Dashboard → Connect → Transaction pooler의 `:6543` URI
+- [x] `DATABASE_CONNECT_TIMEOUT_SECONDS=2`
+- [x] `DATABASE_STATEMENT_TIMEOUT_MS=5000`
+- [x] `APP_TIMEZONE=Asia/Seoul`
 
 `DATABASE_URL`에는 실제 비밀번호를 넣고 SSL이 활성화된 URI를 사용한다. 이 값은 `NEXT_PUBLIC_` 접두사를 사용하지 않는다.
 
 ### 관리자 및 키오스크 서버 전용 설정
 
-- [ ] `INITIAL_ADMIN_EMAILS=codeyoma@gmail.com`: 여러 명이면 쉼표로 구분
-- [ ] `KIOSK_PASSWORD_HASH`: 현재 운영에 사용할 고정 비밀번호의 Argon2id hash
-- [ ] `KIOSK_COOKIE_SECRET`: 최소 32바이트의 독립적인 랜덤 값
-- [ ] `QR_SIGNING_SECRET`: `KIOSK_COOKIE_SECRET`과 다른 최소 32바이트 랜덤 값
+- [x] `INITIAL_ADMIN_EMAILS=codeyoma@gmail.com`: 여러 명이면 쉼표로 구분
+- [x] `KIOSK_PASSWORD_HASH`: 현재 운영에 사용할 고정 비밀번호의 Argon2id hash
+- [x] `KIOSK_COOKIE_SECRET`: 최소 32바이트의 독립적인 랜덤 값
+- [x] `QR_SIGNING_SECRET`: `KIOSK_COOKIE_SECRET`과 다른 최소 32바이트 랜덤 값
 
 필요하면 아래 명령으로 새 값을 생성하고 결과는 Vercel Dashboard에만 입력한다.
 
@@ -178,14 +178,15 @@ openssl rand -base64 48
 
 ### 운영 Origin 설정
 
-- [ ] Vercel의 Production Domain을 확정하고 `PRODUCTION_ORIGIN`으로 기록한다.
+- [ ] Vercel에서 실제로 프로젝트에 연결된 Production Domain을 확인하고 `PRODUCTION_ORIGIN`으로 기록한다.
 
 ```bash
 export PRODUCTION_ORIGIN="https://Vercel에서-확정한-운영-도메인"
 ```
 
 - [ ] Production 환경의 `ALLOWED_FRONTEND_ORIGINS`를 `$PRODUCTION_ORIGIN` 한 개로 설정한다.
-- [ ] Preview 환경은 Vercel의 고정 branch alias를 확인하고 그 정확한 origin을 `ALLOWED_FRONTEND_ORIGINS`로 설정한 뒤 재배포한다.
+- [ ] Preview에는 Production과 분리된 Supabase Staging 프로젝트를 연결하고, 운영 DB 접속값을 복사하지 않는다.
+- [ ] Preview 환경은 첫 GitHub 배포에서 생성된 고정 branch alias를 확인하고 그 정확한 origin을 `ALLOWED_FRONTEND_ORIGINS`로 설정한 뒤 재배포한다.
 - [ ] `FASTAPI_ORIGIN`은 운영 환경에 등록하지 않는다. 운영에서는 동일 Vercel 프로젝트의 `/api`가 FastAPI Function으로 라우팅된다.
 - [ ] `KIOSK_INSECURE_LOCAL_COOKIES`는 등록하지 않거나 `false`로 설정한다.
 

@@ -14,3 +14,4 @@ test-results/
 tsconfig.tsbuildinfo
 __pycache__/
 *.py[cod]
+.vercel

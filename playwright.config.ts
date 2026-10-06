@@ -7,9 +7,11 @@ function localSupabaseEnvironment(): Record<string, string> {
     throw new Error("Identity browser fixtures require APP_ENV=test.");
   }
 
-  const output = execFileSync("npx", ["supabase", "status", "-o", "env"], {
+  const npxCommand = process.platform === "win32" ? "npx.cmd" : "npx";
+  const output = execFileSync(npxCommand, ["supabase", "status", "-o", "env"], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
+    shell: process.platform === "win32",
   });
   const values = Object.fromEntries(
     output
@@ -91,7 +93,7 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: "uv run uvicorn api.index:app --host 127.0.0.1 --port 8216",
+      command: "uv run python scripts/run-e2e-api.py",
       url: "http://127.0.0.1:8216/api/health",
       env: serverEnvironment,
       reuseExistingServer: false,

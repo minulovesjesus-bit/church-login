@@ -19,6 +19,7 @@ def test_copied_example_environment_imports_fastapi_without_validation_errors(
     environment = {
         "PATH": os.environ.get("PATH", ""),
         "PYTHONPATH": str(repository_root),
+        "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),
     }
 
     result = subprocess.run(
