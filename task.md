@@ -186,7 +186,7 @@ export PRODUCTION_ORIGIN="https://church-login.vercel.app"
 
 - [x] Production 환경의 `ALLOWED_FRONTEND_ORIGINS`를 `$PRODUCTION_ORIGIN` 한 개로 설정한다.
 - [ ] Preview에는 Production과 분리된 Supabase Staging 프로젝트를 연결하고, 운영 DB 접속값을 복사하지 않는다.
-- [ ] Preview 환경은 첫 GitHub 배포에서 생성된 고정 branch alias를 확인하고 그 정확한 origin을 `ALLOWED_FRONTEND_ORIGINS`로 설정한 뒤 재배포한다.
+- [x] Preview 환경은 첫 GitHub 배포에서 생성된 고정 branch alias를 확인하고 그 정확한 origin을 `ALLOWED_FRONTEND_ORIGINS`로 설정한 뒤 재배포한다.
 - [ ] `FASTAPI_ORIGIN`은 운영 환경에 등록하지 않는다. 운영에서는 동일 Vercel 프로젝트의 `/api`가 FastAPI Function으로 라우팅된다.
 - [ ] `KIOSK_INSECURE_LOCAL_COOKIES`는 등록하지 않거나 `false`로 설정한다.
 
