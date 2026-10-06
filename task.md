@@ -178,13 +178,13 @@ openssl rand -base64 48
 
 ### 운영 Origin 설정
 
-- [ ] Vercel에서 실제로 프로젝트에 연결된 Production Domain을 확인하고 `PRODUCTION_ORIGIN`으로 기록한다.
+- [x] Vercel의 실제 Production Domain `https://church-login.vercel.app`을 확인하고 `PRODUCTION_ORIGIN`으로 기록한다.
 
 ```bash
-export PRODUCTION_ORIGIN="https://Vercel에서-확정한-운영-도메인"
+export PRODUCTION_ORIGIN="https://church-login.vercel.app"
 ```
 
-- [ ] Production 환경의 `ALLOWED_FRONTEND_ORIGINS`를 `$PRODUCTION_ORIGIN` 한 개로 설정한다.
+- [x] Production 환경의 `ALLOWED_FRONTEND_ORIGINS`를 `$PRODUCTION_ORIGIN` 한 개로 설정한다.
 - [ ] Preview에는 Production과 분리된 Supabase Staging 프로젝트를 연결하고, 운영 DB 접속값을 복사하지 않는다.
 - [ ] Preview 환경은 첫 GitHub 배포에서 생성된 고정 branch alias를 확인하고 그 정확한 origin을 `ALLOWED_FRONTEND_ORIGINS`로 설정한 뒤 재배포한다.
 - [ ] `FASTAPI_ORIGIN`은 운영 환경에 등록하지 않는다. 운영에서는 동일 Vercel 프로젝트의 `/api`가 FastAPI Function으로 라우팅된다.
@@ -192,9 +192,9 @@ export PRODUCTION_ORIGIN="https://Vercel에서-확정한-운영-도메인"
 
 ## 6. Supabase Auth와 Google OAuth 운영 URL 설정
 
-- [ ] Supabase Dashboard → Authentication → URL Configuration에서 Site URL을 `$PRODUCTION_ORIGIN`으로 변경한다.
-- [ ] Redirect URLs에 `$PRODUCTION_ORIGIN/auth/callback`을 등록한다.
-- [ ] Preview OAuth 검증이 필요하면 Vercel branch alias의 `/auth/callback`을 별도로 등록한다.
+- [x] Supabase Dashboard → Authentication → URL Configuration에서 Site URL을 `$PRODUCTION_ORIGIN`으로 변경한다.
+- [x] Redirect URLs에 `$PRODUCTION_ORIGIN/auth/callback`을 등록한다.
+- [x] Preview OAuth 검증을 위해 Vercel branch alias의 `/auth/callback`을 별도로 등록한다.
 - [ ] Google Auth Platform의 Authorized JavaScript origins에 `$PRODUCTION_ORIGIN`을 등록한다.
 - [ ] Google Auth Platform의 Authorized redirect URIs에 아래 Supabase callback이 등록되어 있는지 확인한다.
 
