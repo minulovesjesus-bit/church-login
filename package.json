@@ -5,10 +5,10 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "npm --prefix frontend run typecheck",
     "test": "vitest run",
     "test:e2e": "cross-env APP_ENV=test playwright test",
     "verify:vercel-python": "node scripts/verify-vercel-python-builder.mjs",
@@ -25,7 +25,7 @@
     "clsx": "^2.1.1",
     "date-fns": "4.4.0",
     "lucide-react": "1.33.0",
-    "next": "16.3.6",
+    "next": "16.3.8",
     "next-themes": "^0.4.6",
     "qrcode": "1.5.4",
     "radix-ui": "^1.6.7",

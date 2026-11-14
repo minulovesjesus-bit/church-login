@@ -33,53 +33,38 @@ test("teacher login compatibility route converges without starting OAuth", async
   expect(oauthRequests).toEqual([]);
 });
 
-test("student confirms a real local signup email before password login", async ({ page }) => {
+test("signup email logs in a separate browser and updates the original browser", async ({ page, browser }) => {
   cleanupEmailConfirmationFixture();
+  const phone = await browser.newContext();
   try {
     await page.goto("/auth/signup");
     await page.getByLabel("이메일").fill(confirmationFixture.email);
     await page.getByLabel("비밀번호").fill(confirmationFixture.password);
     await page.getByRole("button", { name: "회원가입" }).click();
-    await expect(page.getByRole("status")).toHaveText("인증 이메일을 확인한 뒤 계속해 주세요.");
-
-    await page.goto("/login");
-    await page.getByLabel("이메일").fill(confirmationFixture.email);
-    await page.getByLabel("비밀번호").fill(confirmationFixture.password);
-    await page.getByRole("button", { name: "로그인", exact: true }).click();
-    await expect(
-      page
-        .getByRole("alert")
-        .filter({ hasText: "이메일 인증을 완료한 뒤 다시 로그인해 주세요." }),
-    ).toBeVisible();
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole("status")).toContainText("휴대폰에서 인증해도 됩니다");
+    await page.reload();
+    await expect(page.getByRole("status")).toContainText("휴대폰에서 인증해도 됩니다");
 
     const confirmationUrl = await waitForEmailConfirmationUrl(page.request);
-    const confirmationResponse = await page.request.get(confirmationUrl.toString(), {
-      maxRedirects: 0,
-    });
-    expect([302, 303]).toContain(confirmationResponse.status());
+    const phonePage = await phone.newPage();
+    await phonePage.goto(confirmationUrl.toString());
+    await expect(phonePage).toHaveURL(/\/onboarding$/);
+    await expect.poll(async () => (await currentSession(phone))?.user.email).toBe(confirmationFixture.email);
+    await expect(page.getByRole("heading", { name: "이메일 인증이 완료되었습니다!" })).toBeVisible();
+    expect(await currentSession(page.context())).toBeNull();
+    await expect(page.getByRole("link", { name: "로그인하고 계속하기" })).toBeVisible();
 
-    await page.goto("/login");
+    await phonePage.goto(confirmationUrl.toString());
+    await expect(phonePage).toHaveURL(/\/auth\/confirmation-error$/);
+    await expect(phonePage.getByRole("alert")).toContainText("이미 사용했거나 만료된 링크");
+
+    await page.getByRole("link", { name: "로그인하고 계속하기" }).click();
     await page.getByLabel("이메일").fill(confirmationFixture.email);
     await page.getByLabel("비밀번호").fill(confirmationFixture.password);
-    const confirmedLogin = page.waitForResponse((response) => (
-      response.url().includes("/auth/v1/token?grant_type=password")
-      && response.request().method() === "POST"
-    ));
     await page.getByRole("button", { name: "로그인", exact: true }).click();
-    const confirmedResponse = await confirmedLogin;
-    expect(confirmedResponse.status()).toBe(200);
-    const confirmedBody = await confirmedResponse.json() as {
-      access_token?: string;
-      user?: { email?: string; email_confirmed_at?: string };
-    };
-    expect(confirmedBody.access_token).toBeTruthy();
-    expect(confirmedBody.user?.email).toBe(confirmationFixture.email);
-    expect(confirmedBody.user?.email_confirmed_at).toBeTruthy();
-    await expect.poll(async () => (
-      (await currentSession(page.context()))?.user.email
-    )).toBe(confirmationFixture.email);
+    await expect(page).toHaveURL(/\/onboarding$/);
   } finally {
+    await phone.close();
     cleanupEmailConfirmationFixture();
   }
 });

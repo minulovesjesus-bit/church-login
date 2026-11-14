@@ -11,7 +11,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": path.join(rootDirectory, "src"),
+      "@": path.join(rootDirectory, "frontend", "src"),
     },
   },
   test: {

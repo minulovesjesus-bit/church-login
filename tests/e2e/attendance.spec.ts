@@ -16,7 +16,7 @@ const REQUEST_OUT = "00000000-0000-4000-8000-000000000803";
 const REQUEST_SECOND_IN = "00000000-0000-4000-8000-000000000804";
 
 test("kiosk scans alternate, appear in dashboards, preserve corrections, and stop after admin revocation", async ({ browser }, testInfo) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   const kioskContext = await browser.newContext();
   const studentContext = await browser.newContext();
   const teacherContext = await browser.newContext();

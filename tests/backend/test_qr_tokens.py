@@ -40,26 +40,26 @@ def qr_codec(frozen_clock: FrozenClock) -> QrChallengeCodec:
     return QrChallengeCodec(QR_SECRET, clock=frozen_clock)
 
 
-def test_qr_is_valid_before_twenty_seconds(
+def test_qr_is_valid_before_sixty_seconds(
     qr_codec: QrChallengeCodec,
     frozen_clock: FrozenClock,
     kiosk_id: UUID,
 ) -> None:
     token = qr_codec.issue(kiosk_id)
 
-    frozen_clock.advance(seconds=19, milliseconds=999)
+    frozen_clock.advance(seconds=59, milliseconds=999)
 
     assert qr_codec.verify(token).kiosk_session_id == kiosk_id
 
 
-def test_qr_expires_at_twenty_seconds(
+def test_qr_expires_at_sixty_seconds(
     qr_codec: QrChallengeCodec,
     frozen_clock: FrozenClock,
     kiosk_id: UUID,
 ) -> None:
     token = qr_codec.issue(kiosk_id)
 
-    frozen_clock.advance(seconds=20)
+    frozen_clock.advance(seconds=60)
 
     with pytest.raises(QrExpired):
         qr_codec.verify(token)
@@ -78,7 +78,7 @@ def test_qr_claims_and_response_times_preserve_full_subsecond_lifetime(
 
     assert challenge.issued_at == issued_at
     assert challenge.expires_at == issued_at + QR_LIFETIME
-    assert challenge.expires_at - challenge.issued_at == timedelta(seconds=20)
+    assert challenge.expires_at - challenge.issued_at == timedelta(seconds=60)
     assert claims["typ"] == "attendance-qr"
     assert UUID(claims["sid"]) == kiosk_id
     assert UUID(claims["jti"]) == challenge.nonce
@@ -195,14 +195,14 @@ def test_qr_rejects_unexpected_claims(
 @pytest.mark.parametrize(
     ("issued_offset", "expiry_offset"),
     [
-        (timedelta(seconds=1), timedelta(seconds=21)),
+        (timedelta(seconds=1), timedelta(seconds=61)),
         (timedelta(), timedelta()),
         (timedelta(), timedelta(seconds=-1)),
-        (timedelta(), timedelta(seconds=19, milliseconds=999)),
-        (timedelta(), timedelta(seconds=21)),
+        (timedelta(), timedelta(seconds=59, milliseconds=999)),
+        (timedelta(), timedelta(seconds=61)),
     ],
 )
-def test_qr_rejects_future_or_non_twenty_second_times(
+def test_qr_rejects_future_or_non_sixty_second_times(
     qr_codec: QrChallengeCodec,
     frozen_clock: FrozenClock,
     kiosk_id: UUID,
@@ -309,7 +309,7 @@ async def test_qr_service_maps_invalid_and_expired_tokens_to_safe_errors(
     assert invalid.value.code == "QR_INVALID"
 
     issued = service.issue_qr_challenge(kiosk_record.id)
-    frozen_clock.advance(seconds=20)
+    frozen_clock.advance(seconds=60)
     with pytest.raises(QrChallengeExpired) as expired:
         await service.verify_qr_challenge(issued.token)
     assert expired.value.code == "QR_EXPIRED"

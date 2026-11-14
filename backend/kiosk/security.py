@@ -15,7 +15,7 @@ from backend.core.clock import Clock, SystemClock
 from backend.kiosk.schemas import QrChallenge
 
 ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
-QR_LIFETIME = timedelta(seconds=20)
+QR_LIFETIME = timedelta(seconds=60)
 REFRESH_TOKEN_BYTES = 32
 ACCESS_TOKEN_TYPE = "kiosk-access"
 QR_TOKEN_TYPE = "attendance-qr"
@@ -151,7 +151,7 @@ class QrChallengeCodec:
             "typ": QR_TOKEN_TYPE,
             "sid": str(kiosk_session_id),
             # JWT NumericDate permits non-integer values. Preserving the fraction
-            # prevents a sub-second issue time from losing part of the 20 seconds.
+            # prevents a sub-second issue time from losing part of the 60 seconds.
             "iat": issued_at.timestamp(),
             "exp": expires_at.timestamp(),
             "jti": str(uuid4()),

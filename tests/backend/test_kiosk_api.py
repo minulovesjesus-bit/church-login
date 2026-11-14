@@ -98,7 +98,7 @@ class FakeKioskService:
         challenge = QrChallenge(
             kiosk_session_id=session_id,
             issued_at=self.now,
-            expires_at=self.now + timedelta(seconds=20),
+            expires_at=self.now + timedelta(seconds=60),
             nonce=uuid4(),
         )
         return IssuedQrChallenge(token="signed-attendance-qr", challenge=challenge)
@@ -398,7 +398,7 @@ async def test_qr_endpoint_requires_active_cookie_and_returns_only_challenge_fie
     assert response.json() == {
         "token": "signed-attendance-qr",
         "issued_at": "2026-08-21T01:00:00Z",
-        "expires_at": "2026-08-21T01:00:20Z",
+        "expires_at": "2026-08-21T01:01:00Z",
     }
     assert kiosk_api.require_access_calls == ["signed-access-token"]
     assert kiosk_api.issue_qr_calls == [kiosk_api.session_id]

@@ -25,7 +25,7 @@ async function qrResponseToken(page: Page, previous?: string): Promise<string> {
     if (!previous) return true;
     const body = await candidate.json().catch(() => null) as { token?: string } | null;
     return Boolean(body?.token && body.token !== previous);
-  }, { timeout: 25_000 });
+  }, { timeout: 65_000 });
   const body = await response.json() as { token: string };
   renderedTokens.set(page, body.token);
   return body.token;

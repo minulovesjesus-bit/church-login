@@ -39,6 +39,7 @@ function localSupabaseEnvironment(): Record<string, string> {
     SUPABASE_URL: apiUrl,
     SUPABASE_PUBLISHABLE_KEY: values.PUBLISHABLE_KEY,
     SUPABASE_SERVICE_ROLE_KEY: values.SECRET_KEY,
+    SUPABASE_SECRET_KEY: values.SECRET_KEY,
     INBUCKET_URL: inbucketUrl,
     DATABASE_URL: values.DB_URL,
     TEST_DATABASE_URL: values.DB_URL,
@@ -86,7 +87,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "npm run dev -- --hostname localhost --port 3216",
+      command: "node frontend/node_modules/next/dist/bin/next dev frontend --hostname localhost --port 3216",
       url: "http://localhost:3216",
       env: { ...serverEnvironment, FASTAPI_ORIGIN: "http://127.0.0.1:8216" },
       reuseExistingServer: false,

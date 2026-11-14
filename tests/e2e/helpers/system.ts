@@ -225,10 +225,6 @@ export async function scanKioskQr(studentPage: Page, kioskPage: Page): Promise<v
   }
 
   if (state.acceptedScans === 1) {
-    const cooldown = await submitDecodedQr(studentPage, state.token, COOLDOWN_REQUEST_ID);
-    expect(cooldown.direction).toBe("IN");
-    expect(cooldown.cooldown_remaining).not.toBeNull();
-    await expect(studentPage.getByRole("heading", { name: "잠시만 기다려 주세요" })).toBeVisible();
     const accessCookie = (await kioskPage.context().cookies()).find((cookie) => cookie.name === "kiosk_access");
     if (!accessCookie) throw new Error("The unlocked kiosk did not store its access cookie.");
     await kioskPage.context().addCookies([{
@@ -268,6 +264,17 @@ export async function scanKioskQr(studentPage: Page, kioskPage: Page): Promise<v
   );
   expect(result.direction).toBe(expectedDirection);
   expect(result.cooldown_remaining).toBeNull();
+  if (state.acceptedScans === 0) {
+    // Check the ten-second cooldown before the caller visits other dashboards.
+    const cooldown = await submitDecodedQr(studentPage, state.token, COOLDOWN_REQUEST_ID);
+    expect(cooldown.direction).toBe("IN");
+    expect(cooldown.cooldown_remaining).not.toBeNull();
+    await expect(studentPage.getByRole("heading", { name: "잠시만 기다려 주세요" })).toBeVisible();
+    // Replay the accepted request to restore its result without another transition.
+    const replay = await submitDecodedQr(studentPage, state.token, ACCEPTED_REQUEST_IDS[0]);
+    expect(replay.duplicate).toBe(true);
+    expect(replay.direction).toBe("IN");
+  }
   state.acceptedScans += 1;
 }
 

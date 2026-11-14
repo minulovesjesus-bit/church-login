@@ -18,6 +18,7 @@ try {
       ".next/**",
       ".vercel/**",
       "node_modules/**",
+      "frontend/**",
       "tests/**",
       "docs/**",
       ".superpowers/**",

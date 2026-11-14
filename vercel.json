@@ -1,8 +1,28 @@
 {
-  "fluid": true,
-  "functions": {
-    "api/index.py": {
-      "excludeFiles": "{tests/**,docs/**,.superpowers/**,fixtures/**,**/fixtures/**}"
+  "services": {
+    "frontend": {
+      "root": "frontend",
+      "framework": "nextjs"
+    },
+    "backend": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "api.index:app",
+      "functions": {
+        "api/index.py": {
+          "excludeFiles": "{frontend/**,tests/**,docs/**,.superpowers/**,fixtures/**,**/fixtures/**}"
+        }
+      }
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": { "service": "backend" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "frontend" }
+    }
+  ]
 }

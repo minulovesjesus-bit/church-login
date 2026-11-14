@@ -3,15 +3,31 @@ import { resolve } from "node:path";
 
 import { expect, it } from "vitest";
 
-it("configures one explicit FastAPI function bundle with development exclusions", () => {
+it("routes API traffic to FastAPI and other paths to Next.js services", () => {
   const config = JSON.parse(readFileSync(resolve("vercel.json"), "utf8")) as {
-    fluid?: boolean;
-    functions?: Record<string, { excludeFiles?: string }>;
+    services?: Record<string, {
+      entrypoint?: string;
+      framework?: string;
+      functions?: Record<string, { excludeFiles?: string }>;
+      root?: string;
+    }>;
+    rewrites?: Array<{
+      destination: { service: string };
+      source: string;
+    }>;
   };
 
-  expect(config.fluid).toBe(true);
-  expect(config.functions?.["api/index.py"]?.excludeFiles).toBe(
-    "{tests/**,docs/**,.superpowers/**,fixtures/**,**/fixtures/**}",
+  expect(config.services?.frontend).toMatchObject({ root: "frontend", framework: "nextjs" });
+  expect(config.services?.backend).toMatchObject({
+    root: ".",
+    framework: "fastapi",
+    entrypoint: "api.index:app",
+  });
+  expect(config.services?.backend?.functions?.["api/index.py"]?.excludeFiles).toContain(
+    "frontend/**",
   );
-  expect(Object.keys(config.functions ?? {})).toEqual(["api/index.py"]);
+  expect(config.rewrites).toEqual([
+    { source: "/api/(.*)", destination: { service: "backend" } },
+    { source: "/(.*)", destination: { service: "frontend" } },
+  ]);
 });

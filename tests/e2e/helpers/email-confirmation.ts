@@ -53,7 +53,7 @@ export function cleanupEmailConfirmationFixture(): void {
 
 function confirmationUrlFrom(message: MailMessage): URL | undefined {
   const content = `${message.HTML ?? ""}\n${message.Text ?? ""}`.replaceAll("&amp;", "&");
-  const matched = content.match(/https?:\/\/[^\s"'<>]+\/auth\/v1\/verify\?[^\s"'<>]+/);
+  const matched = content.match(/https?:\/\/[^\s"'<>]+\/auth\/confirm\?[^\s"'<>]+/);
   if (!matched) return undefined;
   const url = new URL(matched[0]);
   if (!["127.0.0.1", "localhost", "::1"].includes(url.hostname)) return undefined;

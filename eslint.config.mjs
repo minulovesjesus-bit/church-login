@@ -3,5 +3,12 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 
 export default defineConfig([
   ...nextVitals,
-  globalIgnores([".next/**", "node_modules/**", "coverage/**"]),
+  {
+    settings: {
+      next: {
+        rootDir: ["./frontend"],
+      },
+    },
+  },
+  globalIgnores([".next/**", "frontend/.next/**", "node_modules/**", "frontend/node_modules/**", "coverage/**"]),
 ]);
