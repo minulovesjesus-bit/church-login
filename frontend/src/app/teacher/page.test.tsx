@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { mockApi } from "@/test/mock-api";
+import { StaffAdminContext } from "@/components/layout/staff-admin-context";
 
 const navigation = vi.hoisted(() => ({ replace: vi.fn() }));
 const TestApiClientError = vi.hoisted(() => class extends Error {
@@ -39,6 +40,22 @@ const dashboard = {
   as_of_date: "2026-08-22",
   timezone: "Asia/Seoul",
 };
+
+it.each([true, false])("shows the QR shortcut only to verified administrators (admin=%s)", async (admin) => {
+  mockApi.get.mockResolvedValue(dashboard);
+  render(<StaffAdminContext.Provider value={admin}><TeacherPage /></StaffAdminContext.Provider>);
+  await screen.findByRole("heading", { name: "교사 대시보드" });
+  const shortcut = screen.queryByRole("link", { name: /출결 QR 띄우기/ });
+  if (admin) {
+    expect(shortcut).toHaveAttribute("href", "/qr");
+    expect(shortcut).toHaveAttribute("target", "_blank");
+    expect(shortcut).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByText("출결용 화면에서 열어 주세요.")).toBeVisible();
+  } else {
+    expect(shortcut).not.toBeInTheDocument();
+  }
+  expect(mockApi.get).toHaveBeenCalledTimes(1);
+});
 
 afterEach(() => {
   navigation.replace.mockReset();

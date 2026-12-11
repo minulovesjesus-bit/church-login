@@ -243,13 +243,13 @@ openssl rand -base64 48
 
 ### 운영 Origin 설정
 
-- [x] Vercel의 실제 Production Domain `https://church-login.vercel.app`을 확인하고 `PRODUCTION_ORIGIN`으로 기록한다.
+- [x] Vercel의 실제 Production Domain `https://calvary-login.vercel.app`을 확인하고 `PRODUCTION_ORIGIN`으로 기록한다.
 
 ```bash
-export PRODUCTION_ORIGIN="https://church-login.vercel.app"
+export PRODUCTION_ORIGIN="https://calvary-login.vercel.app"
 ```
 
-- [x] Production 환경의 `ALLOWED_FRONTEND_ORIGINS`를 `$PRODUCTION_ORIGIN` 한 개로 설정한다.
+- [x] Production 환경의 `ALLOWED_FRONTEND_ORIGINS`에 `$PRODUCTION_ORIGIN`을 설정한다. (2026-11-19 도메인 전환: 기존 운영 주소도 호환을 위해 유지)
 - [x] Preview에는 Production과 분리된 Supabase Staging 프로젝트를 연결하고, 운영 DB 접속값을 복사하지 않는다. (Preview `pcmgbxcaxtchshrahtaz`, Production `nlqcxzwfmdgctidvoyvv`)
 - [x] Preview 환경은 첫 GitHub 배포에서 생성된 고정 branch alias를 확인하고 그 정확한 origin을 `ALLOWED_FRONTEND_ORIGINS`로 설정한 뒤 재배포한다.
 - [x] `FASTAPI_ORIGIN`은 운영 환경에 등록하지 않는다. 운영에서는 동일 Vercel 프로젝트의 `/api`가 FastAPI Function으로 라우팅된다. (2026-10-12 Production/Preview 환경변수 목록에서 미등록 확인)
@@ -425,3 +425,12 @@ npx vercel rollback
 - 관리자 키오스크(기기 세션 관리) 화면 상단에 출결 QR 화면 열기 링크 버튼을 추가했다. /qr로 이동한다.
 - TypeScript 및 해당 파일 ESLint 통과. 운영 배포 dpl_HNm87B4yZkhjzZKEmPiH61zLPTiS 완료. 운영 브라우저에서 버튼 표시와 실제 /qr 잠금 화면 이동을 확인했다.
 
+
+### 2026-11-19 운영 도메인 변경
+- [x] 새 운영 주소 https://calvary-login.vercel.app 연결. 기존 church-login.vercel.app도 호환을 위해 유지한다.
+- [x] Production ALLOWED_FRONTEND_ORIGINS에 새 주소와 기존 주소를 등록하고 기존 최신 운영 배포를 재배포했다. 배포 ID: dpl_Gu9CqrczhCjwprS8JGMJGNuWq4KX. 이전 배포: dpl_7Qt7mfiJmV3gbfd1XeorJ2DNEGEM.
+- [x] Supabase 운영 Site URL을 새 주소로 변경하고 /auth/callback 및 /auth/confirm Redirect URL을 추가했다.
+- [x] Google 기존 web app 클라이언트의 JavaScript origin에 새 주소 추가 및 저장 완료. Supabase callback URI 유지.
+- [x] 새 도메인 /, /login, /qr, /api/health 모두 200. 새 주소와 기존 주소 CORS preflight 200, 외부 origin 400 확인.
+- [x] 새 도메인에서 Google 로그인 후 /teacher 복귀 및 관리자 메뉴 표시 확인.
+- 이메일 인증 메일 왕복과 새 도메인의 실제 QR 촬영 출결은 이번 도메인 변경에서 실행하지 않았다. 기존 사용자 및 출결 DB는 변경하지 않았다.

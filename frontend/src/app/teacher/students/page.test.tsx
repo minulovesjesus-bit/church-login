@@ -54,6 +54,51 @@ const page = (
   can_promote,
 });
 
+it("deletes only after administrator confirmation and refreshes the student list", async () => {
+  client.api.get.mockResolvedValueOnce(page([student()], null, true)).mockResolvedValue(page([], null, true));
+  client.api.delete.mockResolvedValue(undefined);
+  render(<TeacherStudentsPage />);
+  await screen.findAllByText("김학생");
+  fireEvent.click(screen.getAllByRole("button", { name: "김학생 수정" })[0]);
+  fireEvent.click(screen.getByRole("button", { name: "학생 삭제" }));
+  const confirmation = screen.getByRole("alertdialog");
+  expect(confirmation).toHaveTextContent("student@example.test");
+  expect(confirmation).toHaveTextContent("모든 출결 기록을 영구 삭제");
+  expect(client.api.delete).not.toHaveBeenCalled();
+  fireEvent.click(within(confirmation).getByRole("button", { name: "취소" }));
+  expect(client.api.delete).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "학생 삭제" }));
+  fireEvent.click(screen.getByRole("button", { name: "영구 삭제" }));
+  await vi.waitFor(() => expect(client.api.delete).toHaveBeenCalledWith(`/api/admin/students/${student().user_id}`));
+  expect(await screen.findByText("조건에 맞는 학생이 없습니다.")).toBeInTheDocument();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("keeps the confirmation open after deletion failure and prevents duplicate pending requests", async () => {
+  client.api.get.mockResolvedValue(page([student()], null, true));
+  let reject!: (error: Error) => void;
+  client.api.delete.mockReturnValue(new Promise((_, fail) => { reject = fail; }));
+  render(<TeacherStudentsPage />);
+  await screen.findAllByText("김학생");
+  fireEvent.click(screen.getAllByRole("button", { name: "김학생 수정" })[0]);
+  fireEvent.click(screen.getByRole("button", { name: "학생 삭제" }));
+  fireEvent.click(screen.getByRole("button", { name: "영구 삭제" }));
+  expect(screen.getByRole("button", { name: "삭제 중…" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "삭제 중…" }));
+  expect(client.api.delete).toHaveBeenCalledTimes(1);
+  await act(async () => reject(new client.ApiClientError("STUDENT_DELETE_PROTECTED", "삭제할 수 없는 계정입니다.")));
+  expect(within(screen.getByRole("alertdialog")).getByRole("alert")).toHaveTextContent("삭제할 수 없는 계정입니다.");
+  expect(screen.getByRole("button", { name: "영구 삭제" })).toBeEnabled();
+});
+
+it.each([false, true])("hides deletion for a teacher actor or protected staff account (admin=%s)", async (admin) => {
+  client.api.get.mockResolvedValue(page([student({ staff_role: admin ? "teacher" : null })], null, admin));
+  render(<TeacherStudentsPage />);
+  await screen.findAllByText("김학생");
+  fireEvent.click(screen.getAllByRole("button", { name: "김학생 수정" })[0]);
+  expect(screen.queryByRole("button", { name: "학생 삭제" })).not.toBeInTheDocument();
+});
+
 afterEach(() => {
   Object.values(client.api).forEach((mock) => mock.mockReset());
   navigation.search = "";

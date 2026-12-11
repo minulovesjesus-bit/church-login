@@ -30,6 +30,19 @@ class StudentRepository:
     def __init__(self, connection: Any) -> None:
         self.connection = connection
 
+    async def delete_student_account(self, student_id: UUID, actor_id: UUID) -> str:
+        # Only the verified server identity becomes auth.uid() in this transaction.
+        await self.connection.execute(
+            "select set_config('request.jwt.claim.sub', %s, true)", (str(actor_id),)
+        )
+        cursor = await self.connection.execute(
+            "select app.delete_student_account(%s)", (student_id,)
+        )
+        row = await cursor.fetchone()
+        if row is None:
+            raise RuntimeError("Student deletion returned no result")
+        return str(row[0])
+
     async def active_staff_role(self, user_id: UUID) -> str | None:
         cursor = await self.connection.execute(
             """

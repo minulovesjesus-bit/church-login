@@ -1,7 +1,7 @@
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 
 from backend.core.db import get_database_connection
 from backend.identity.models import AuthenticatedUser
@@ -40,6 +40,16 @@ StudentServiceDependency = Annotated[
 ]
 TeacherUser = Annotated[AuthenticatedUser, Depends(require_teacher, scope="function")]
 AdminUser = Annotated[AuthenticatedUser, Depends(require_admin, scope="function")]
+
+
+@router.delete("/admin/students/{student_id}", status_code=204)
+async def delete_student(
+    student_id: UUID,
+    admin: AdminUser,
+    service: StudentServiceDependency,
+) -> Response:
+    await service.delete_student(admin, student_id)
+    return Response(status_code=204)
 
 
 @router.get("/teacher/students", response_model=TeacherStudentPage)

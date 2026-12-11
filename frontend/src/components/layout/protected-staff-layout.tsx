@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 import { StaffShell } from "@/components/layout/staff-shell";
+import { StaffAdminContext } from "@/components/layout/staff-admin-context";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -87,5 +88,7 @@ export function ProtectedStaffLayout({ children, requireAdmin = false }: Protect
     );
   }
 
-  return <StaffShell admin={admin}>{children}</StaffShell>;
+  return <StaffAdminContext.Provider value={admin}>
+    <StaffShell admin={admin}>{children}</StaffShell>
+  </StaffAdminContext.Provider>;
 }

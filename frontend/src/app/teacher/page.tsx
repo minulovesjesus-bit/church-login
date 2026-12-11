@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useContext } from "react";
 import { useRouter } from "next/navigation";
+import { QrCode } from "lucide-react";
 
+import { StaffAdminContext } from "@/components/layout/staff-admin-context";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,6 +15,7 @@ import { api } from "@/lib/api/client";
 
 export default function TeacherPage() {
   const router = useRouter();
+  const isAdmin = useContext(StaffAdminContext);
   const fetchDashboard = useCallback(
     (signal: AbortSignal) => api.get<TeacherDashboard>("/api/teacher/dashboard", { signal }),
     [],
@@ -54,6 +57,18 @@ export default function TeacherPage() {
     <main className="teacher-dashboard-shell">
       <header className="attendance-page-header">
         <div><h1>교사 대시보드</h1><p>{data.as_of_date} · 모든 시각은 한국 시간 기준입니다.</p></div>
+        {isAdmin ? (
+          <div className="flex shrink-0 flex-col gap-2">
+            <Button asChild>
+              <a href="/qr" target="_blank" rel="noopener noreferrer">
+                <QrCode aria-hidden="true" />
+                출결 QR 띄우기
+                <span className="sr-only"> (새 탭)</span>
+              </a>
+            </Button>
+            <p className="text-sm text-muted-foreground">출결용 화면에서 열어 주세요.</p>
+          </div>
+        ) : null}
       </header>
       {isStale ? (
         <Alert className="dashboard-stale-notice" role="alert">

@@ -35,6 +35,23 @@ class StudentService:
     def __init__(self, repository: StudentRepository) -> None:
         self._repository = repository
 
+    async def delete_student(self, actor: AuthenticatedUser, student_id: UUID) -> None:
+        if await self._repository.active_staff_role(actor.user_id) != "admin":
+            raise ApiError(*FORBIDDEN)
+        result = await self._repository.delete_student_account(student_id, actor.user_id)
+        if result == "not_found":
+            raise ApiError(*STUDENT_NOT_FOUND)
+        if result == "forbidden":
+            raise ApiError(*FORBIDDEN)
+        if result == "protected":
+            raise ApiError(
+                "STUDENT_DELETE_PROTECTED",
+                "교사·관리자 권한 또는 연결된 관리 기록이 있는 계정은 삭제할 수 없습니다.",
+                409,
+            )
+        if result != "deleted":
+            raise RuntimeError("Unexpected student deletion result")
+
     async def list_students(
         self,
         actor: AuthenticatedUser,

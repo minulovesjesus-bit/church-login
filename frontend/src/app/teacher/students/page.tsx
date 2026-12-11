@@ -113,6 +113,7 @@ export function TeacherStudentsManager({ initialSearch = "" }: { initialSearch?:
   const [selected, setSelected] = useState<TeacherStudent>();
   const [mutationPending, setMutationPending] = useState(false);
   const [promotionPending, setPromotionPending] = useState(false);
+  const [deletionPending, setDeletionPending] = useState(false);
   const [mutationError, setMutationError] = useState<string>();
   const [notice, setNotice] = useState<string>();
   const mountedRef = useRef(true);
@@ -347,6 +348,42 @@ export function TeacherStudentsManager({ initialSearch = "" }: { initialSearch?:
     }
   }
 
+  async function deleteStudent(): Promise<boolean> {
+    if (activeMutationRef.current || terminalAuthRef.current || !selected
+      || !response?.can_promote || selected.staff_role !== null) return false;
+    activeMutationRef.current = true;
+    setMutationPending(true);
+    setDeletionPending(true);
+    setMutationError(undefined);
+    setNotice(undefined);
+    const generation = authorizationGenerationRef.current;
+    const target = selected;
+    const isCurrent = () => mountedRef.current && !terminalAuthRef.current
+      && generation === authorizationGenerationRef.current && activeMutationRef.current;
+    try {
+      await api.delete(`/api/admin/students/${target.user_id}`);
+      if (!isCurrent()) return false;
+      closeEditor();
+      setNotice(`${target.name} 학생의 계정과 학생 정보, 출결 기록을 삭제했습니다.`);
+      setAttempt((current) => current + 1);
+      return true;
+    } catch (caught: unknown) {
+      if (!isCurrent()) return false;
+      if (caught instanceof ApiClientError && (caught.code === "AUTH_REQUIRED" || caught.code === "FORBIDDEN")) {
+        redirectAuthorization(caught.code);
+      } else {
+        setMutationError(caught instanceof ApiClientError ? caught.message : "학생을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      }
+      return false;
+    } finally {
+      if (mountedRef.current && !terminalAuthRef.current) {
+        activeMutationRef.current = false;
+        setMutationPending(false);
+        setDeletionPending(false);
+      }
+    }
+  }
+
   return (
     <main className="teacher-students-shell">
       <header className="teacher-students-header">
@@ -446,6 +483,9 @@ export function TeacherStudentsManager({ initialSearch = "" }: { initialSearch?:
           saving={mutationPending}
           canPromote={response?.can_promote === true}
           promoting={promotionPending}
+          canDelete={response?.can_promote === true}
+          deleting={deletionPending}
+          onDelete={deleteStudent}
           requestError={mutationError}
           onSave={(command) => void saveStudent(command)}
           onPromote={promoteStudent}

@@ -124,6 +124,9 @@ type StudentEditorProps = {
   saving?: boolean;
   canPromote: boolean;
   promoting: boolean;
+  canDelete?: boolean;
+  deleting?: boolean;
+  onDelete?: () => Promise<boolean>;
   requestError?: string;
   onSave: (command: StudentUpdateCommand) => void;
   onPromote: () => Promise<boolean>;
@@ -135,6 +138,9 @@ export default function StudentEditor({
   saving = false,
   canPromote,
   promoting,
+  canDelete = false,
+  deleting = false,
+  onDelete,
   requestError,
   onSave,
   onPromote,
@@ -151,6 +157,7 @@ export default function StudentEditor({
   });
   const [errors, setErrors] = useState<EditorErrors>({});
   const [promotionDialogOpen, setPromotionDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const staffStatusRef = useRef<HTMLSpanElement>(null);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -326,8 +333,40 @@ export default function StudentEditor({
             ) : null}
           </FieldGroup>
           <SheetFooter className="student-editor__actions">
+            {canDelete && student.staff_role === null && onDelete ? (
+              <AlertDialog open={deleteDialogOpen} onOpenChange={(open) => {
+                if (!saving) setDeleteDialogOpen(open);
+              }}>
+                <AlertDialogTrigger asChild>
+                  <Button type="button" variant="destructive" className="col-span-2" disabled={saving}>학생 삭제</Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{student.name} 학생을 영구 삭제할까요?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {student.email} 계정과 학생 정보, 모든 출결 기록을 영구 삭제합니다.
+                      삭제한 정보는 복구할 수 없으며 해당 계정으로 로그인할 수 없습니다.
+                      관리자 감사용 삭제 이력은 보관됩니다.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  {requestError ? <Alert variant="destructive"><AlertDescription>{requestError}</AlertDescription></Alert> : null}
+                  <AlertDialogFooter>
+                    <AlertDialogCancel disabled={saving}>취소</AlertDialogCancel>
+                    <AlertDialogAction type="button" variant="destructive" disabled={saving}
+                      onClick={async (event) => {
+                        event.preventDefault();
+                        if (saving) return;
+                        if (await onDelete()) setDeleteDialogOpen(false);
+                      }}>
+                      {deleting ? <Spinner aria-hidden="true" data-icon="inline-start" /> : null}
+                      {deleting ? "삭제 중…" : "영구 삭제"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            ) : null}
             <Button type="button" variant="outline" disabled={saving} onClick={onCancel}>수정 취소</Button>
-            <Button type="submit" disabled={saving}>{saving ? "저장 중…" : "학생 정보 저장"}</Button>
+            <Button type="submit" disabled={saving}>{saving && !deleting ? "저장 중…" : "학생 정보 저장"}</Button>
           </SheetFooter>
         </form>
       </SheetContent>
